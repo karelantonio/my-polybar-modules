@@ -102,7 +102,7 @@ export fn main() void = {
 				};
 				// Safety: if we error while writing we are in an
 				// invalid state and is ok to panic
-				fmt::printf("{}{}", levels_chars[perc/10], perc)!;
+				fmt::printf("{} {}", levels_chars[perc/10], perc)!;
 			};
 			case => break;
 			};
