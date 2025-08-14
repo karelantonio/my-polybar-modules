@@ -1,5 +1,8 @@
 .PHONY: install clean debug all powerlevel powerlevel-debug netspeed netspeed-debug
 
+all: powerlevel netspeed
+
+
 install: powerlevel netspeed
 	sudo cp powerlevel netspeed /usr/local/bin
 
