@@ -1,14 +1,11 @@
-use bufio;
-use bytes;
-use errors;
 use fmt;
-use io;
 use log;
-use os;
 use strconv;
 use strings;
 use time;
 use unix::signal;
+
+use internal::{sysfs_read_utf8_line};
 
 fn read_bat_capacity(num: u32) (u32|void) = {
 	def BUFSZ: size = 64;
@@ -21,37 +18,13 @@ fn read_bat_capacity(num: u32) (u32|void) = {
 	// in a 32-bit integer
 	let path = fmt::bsprintf(pathbuf: []u8, "/sys/class/power_supply/BAT{}/capacity", num)!;
 
-	// Open the file /sys/class/power_supply/BAT{num}/energy_now
-	let fd = match(os::open(path)) {
-	case let s: io::file => yield s;
-	case errors::noentry => return; // Not found
-	case => {
-		log::println("Error opening the file:", path);
-		return;
-	}; // The bat file does not exists
+	// Read and decode the first line of the file
+	let as_str = match(sysfs_read_utf8_line(path)){
+	case let dec: str => yield dec;
+	case => return; // An error ocurred
 	};
-	defer io::close(fd)!; // Safety: if we cannot close the file we are in an invalid state
+	defer free(as_str);
 
-	// Read a line from the file
-	let line = match(bufio::read_line(fd)){
-	case let line: []u8 => yield line;
-	case => {
-		log::println("Error reading a line from:", path);
-		return; // No data, error ocurred or something weird is happening,
-			// in any case we are in an invalid state
-	};
-	};
-	defer free(line);
-
-	// Cast to string
-	let as_str = match(strings::fromutf8(line)){
-	case let decoded: str => yield decoded;
-	case => {
-		log::println("The content of the file", path, "dont seem to be valid utf-8");
-		return; // Invalid utf-8
-	};
-	};
-	
 	// Convert to integer
 	let num = match(strconv::stou32(strings::trim(as_str))) {
 	case let num: u32 => yield num;
