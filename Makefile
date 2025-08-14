@@ -1,22 +1,39 @@
-.PHONY: install clean debug all powerlevel powerlevel-debug netspeed netspeed-debug
+.POSIX:
+.SUFFIXES:
+HARE=hare
+HAREFLAGS=
+
+DESTDIR=
+PREFIX=/usr/local
+BINDIR=$(PREFIX)/bin
+
+HARE_SOURCES != find . -name '*.ha'
 
 all: powerlevel netspeed
 
+powerlevel: $(HARE_SOURCES)
+	$(HARE) build $(HAREFLAGS) -o powerlevel cmd/powerlevel/
 
-install: powerlevel netspeed
-	sudo cp powerlevel netspeed /usr/local/bin
+powerlevel-release: $(HARE_SOURCES)
+	$(HARE) build $(HAREFLAGS) -o powerlevel -R cmd/powerlevel/
 
-powerlevel:
-	hare build -R -o $@ cmd/powerlevel
+netspeed: $(HARE_SOURCES)
+	$(HARE) build $(HAREFLAGS) -o netspeed cmd/netspeed/
 
-powerlevel-debug:
-	hare build -o $@ cmd/powerlevel
+netspeed-release: $(HARE_SOURCES)
+	$(HARE) build $(HAREFLAGS) -o netspeed -R cmd/netspeed/
 
-netspeed:
-	hare build -R -o $@ cmd/netspeed
-
-netspeed-debug:
-	hare build -o $@ cmd/netspeed
+check:
+	$(HARE) test $(HAREFLAGS)
 
 clean:
-	rm -f powerlevel netspeed powerlevel-debug netspeed-debug
+	rm -f netspeed powerlevel
+
+install: powerlevel-release netspeed-release
+	install -Dm755 powerlevel $(DESTDIR)$(BINDIR)/powerlevel
+	install -Dm755 netspeed $(DESTDIR)$(BINDIR)/netspeed
+
+uninstall:
+	rm -f $(DESTDIR)$(BINDIR)/{powerlevel,netstat}
+
+.PHONY: all check clean install uninstall powerlevel-release netspeed-release
