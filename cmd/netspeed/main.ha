@@ -125,7 +125,7 @@ export fn main() void = {
 		let rx_kib = (rx - last_rx):f32/1024.0;
 		let tx_kib = (tx - last_tx):f32/1024.0;
 
-		fmt::printfln("{:.2f}  {:.2f} ", tx_kib, rx_kib)!;
+		fmt::printfln(" {:.2f}  {:.2f}", tx_kib, rx_kib)!;
 
 		last_rx = rx;
 		last_tx = tx;
