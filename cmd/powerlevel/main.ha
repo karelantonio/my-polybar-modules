@@ -35,8 +35,13 @@ fn read_bat_capacity(num: u32) (u32|void) = {
 	};
 
 	return if(num<0 || num>100){
-		log::println("The percentage in battery", path, "(", num, ") does not seem to be in the range [0..100]");
-		yield;
+		//log::println("WARNING: The percentage in battery", path, "(", num, ") does not seem to be in the range [0..100]");
+		//yield;
+		if(num<0){
+			return 0;
+		}else if(num>100){
+			return 100;
+		};
 	}else{
 		yield num;
 	};
